@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTA V Vehicle Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gta-gold': '#FFD700',
+                        'gta-dark': '#1a1a1a',
+                        'gta-blue': '#0066CC'
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-gta-dark via-gray-800 to-gta-dark shadow-xl">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div>
+                        <h1 class="text-3xl font-bold text-white">GTA V Vehicle Explorer</h1>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-4 text-gray-300">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="database" class="w-4 h-4"></i>
+                        <span id="total-vehicles" class="text-sm">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Search and Controls Section -->
+        <section class="mb-8">
+            <div class="bg-white rounded-2xl shadow-xl p-6 border border-gray-200">
+                <div class="flex flex-col lg:flex-row gap-4 items-center justify-between">
+                    <div class="relative flex-1 max-w-2xl">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i data-lucide="search" class="text-gray-400 w-4 h-4"></i>
+                        </div>
+                        <input 
+                            type="search" 
+                            id="search-input" 
+                            placeholder="Search by name, manufacturer, class..." 
+                            class="block w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-gta-blue focus:border-transparent transition-all duration-200 text-gray-900 placeholder-gray-500"
+                            aria-label="Search vehicles"
+                        >
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span id="results-count" class="bg-gta-blue text-white px-3 py-1 rounded-full text-sm">0 results</span>
+                        <div class="flex items-center bg-gray-100 rounded-lg p-1">
+                            <button id="list-view" class="p-2 rounded-md transition-colors bg-white shadow-sm">
+                                <i data-lucide="list" class="w-4 h-4 text-gray-600"></i>
+                            </button>
+                            <button id="grid-view" class="p-2 rounded-md transition-colors">
+                                <i data-lucide="grid-3x3" class="w-4 h-4 text-gray-600"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- List View -->
+        <section id="list-view-section" class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-200">
+            <div class="overflow-x-auto">
+                <table id="vehicles-table" class="min-w-full">
+                    <thead class="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+                        <tr>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors group" data-sort="name">
+                                <div class="flex items-center space-x-2">
+                                    <span>Name</span>
+                                    <i data-lucide="arrow-up-down" class="w-3 h-3 text-gray-400 group-hover:text-gray-600"></i>
+                                </div>
+                            </th>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors group" data-sort="manufacturer">
+                                <div class="flex items-center space-x-2">
+                                    <span>Manufacturer</span>
+                                    <i data-lucide="arrow-up-down" class="w-3 h-3 text-gray-400 group-hover:text-gray-600"></i>
+                                </div>
+                            </th>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors group" data-sort="class">
+                                <div class="flex items-center space-x-2">
+                                    <span>Class</span>
+                                    <i data-lucide="arrow-up-down" class="w-3 h-3 text-gray-400 group-hover:text-gray-600"></i>
+                                </div>
+                            </th>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors group" data-sort="type">
+                                <div class="flex items-center space-x-2">
+                                    <span>Type</span>
+                                    <i data-lucide="arrow-up-down" class="w-3 h-3 text-gray-400 group-hover:text-gray-600"></i>
+                                </div>
+                            </th>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors group" data-sort="seats">
+                                <div class="flex items-center space-x-2">
+                                    <span>Seats</span>
+                                    <i data-lucide="arrow-up-down" class="w-3 h-3 text-gray-400 group-hover:text-gray-600"></i>
+                                </div>
+                            </th>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors group" data-sort="price">
+                                <div class="flex items-center space-x-2">
+                                    <span>Price</span>
+                                    <i data-lucide="arrow-up-down" class="w-3 h-3 text-gray-400 group-hover:text-gray-600"></i>
+                                </div>
+                            </th>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors group" data-sort="maxSpeed">
+                                <div class="flex items-center space-x-2">
+                                    <span>Max Speed</span>
+                                    <i data-lucide="arrow-up-down" class="w-3 h-3 text-gray-400 group-hover:text-gray-600"></i>
+                                </div>
+                            </th>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-200 transition-colors group" data-sort="acceleration">
+                                <div class="flex items-center space-x-2">
+                                    <span>Acceleration</span>
+                                    <i data-lucide="arrow-up-down" class="w-3 h-3 text-gray-400 group-hover:text-gray-600"></i>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="vehicles-tbody" class="bg-white divide-y divide-gray-100">
+                        <tr>
+                            <td colspan="8" class="text-center py-12">
+                                <div class="flex flex-col items-center space-y-4">
+                                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-gta-blue"></div>
+                                    <p class="text-gray-500 text-lg">Loading vehicles...</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Grid View -->
+        <section id="grid-view-section" class="hidden">
+            <div id="vehicles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Grid items will be populated here -->
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <div id="loading-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-2xl p-8 flex flex-col items-center space-y-4">
+                <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-gta-blue"></div>
+                <p class="text-lg font-semibold text-gray-700">Loading vehicle data...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Enhanced Vehicle Modal -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-75 hidden flex items-center justify-center z-50 p-4" aria-labelledby="modal-title">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-7xl w-full max-h-[95vh] overflow-hidden">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-gta-dark to-gray-800 text-white p-6">
+                <div class="flex items-center justify-between">
+                    <div id="modal-title" class="flex items-center space-x-3">
+                        <div class="bg-gta-gold rounded-full p-2">
+                            <i data-lucide="car" class="w-6 h-6 text-gta-dark"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold">Vehicle Details</h2>
+                            <p class="text-gray-300 text-sm">Detailed information and specifications</p>
+                        </div>
+                    </div>
+                    <button id="close-modal" class="text-gray-300 hover:text-white transition-colors p-2 rounded-full hover:bg-gray-700" aria-label="Close modal">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Modal Content -->
+            <div class="p-8 overflow-y-auto max-h-[calc(95vh-120px)]">
+                <div id="vehicle-details" class="space-y-8"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gta-dark text-gray-300 py-8 mt-16">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-sm">Thank you to DurtyFree for the <a href="https://github.com/DurtyFree/gta-v-data-dumps/blob/master/vehicles.json" class="text-gta-gold hover:text-white transition-colors">vehicle data.</a></p>
+            <p class="text-sm">Created by <a href="https://github.com/VIRUXE" class="text-gta-gold hover:text-white transition-colors">VIRUXE</a> - <a href="https://github.com/VIRUXE/gta5-vehicle-explorer" class="text-gta-gold hover:text-white transition-colors">GitHub Repository</a></p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
